@@ -86,14 +86,29 @@ resampling over WARCs.
 Extraction averaged **65.8 ms/doc** for `htmlsift` vs **128.0 ms/doc** for `trafilatura` (**1.95× faster**).
 See [`datatrove/README.md`](datatrove/README.md#results) for full stage-by-stage tables.
 
+**English — FineWeb** (GPT-2 tokens)
+
 | Pool / scorer | `htmlsift mini` docs | `trafilatura` docs | Δ Docs | Δ Tokens | Δ Tokens (8k capped) |
 |---|---:|---:|---|---|---|
-| FineWeb `deduped` *(English pool)* | 139.6 | 143.1 | -2.4% [-4.3%, -0.5%] | **+32.1%** [+22.0%, +44.1%] | **+20.3%** [+17.4%, +23.5%] |
-| FineWeb `deduped` *(1s timeout)* | 139.2 | 142.7 | -2.4% [-4.3%, -0.5%] | **+27.0%** [+20.9%, +34.5%] | **+20.8%** [+17.5%, +24.2%] |
-| FineWeb `dclm` | 36.5 | 40.0 | -8.6% [-13.0%, -4.2%] | **+15.1%** [+3.0%, +33.4%] | **+6.2%** [+1.3%, +11.2%] |
-| FineWeb `edu3` | 8.8 | 9.1 | -3.7% [-10.7%, +3.8%] | **+44.3%** [+4.8%, +109.3%] | +9.4% [-1.3%, +19.8%] |
-| FineWeb-2 `fw2_final` *(non-English pool)* | 230.5 | 230.9 | -0.2% [-1.7%, +1.4%] | **+21.3%** [+18.7%, +24.2%] | **+20.1%** [+18.0%, +22.2%] |
-| FineWeb-2 `mdclm` | 3.2 | 2.7 | **+19.8%** [+7.6%, +34.4%] | **+119.5%** [+71.1%, +214.4%] | **+103.7%** [+67.9%, +166.4%] |
+| `deduped` *(English pool)* | 139.6 | 143.1 | -2.4% [-4.3%, -0.5%] | **+32.1%** [+22.0%, +44.1%] | **+20.3%** [+17.4%, +23.5%] |
+| `deduped` *(1s timeout)* | 139.2 | 142.7 | -2.4% [-4.3%, -0.5%] | **+27.0%** [+20.9%, +34.5%] | **+20.8%** [+17.5%, +24.2%] |
+| **`dclm`** | 36.5 | 40.0 | -8.6% [-13.0%, -4.2%] | **+15.1%** [+3.0%, +33.4%] | **+6.2%** [+1.3%, +11.2%] |
+| **`edu3`** | 8.8 | 9.1 | -3.7% [-10.7%, +3.8%] | **+44.3%** [+4.8%, +109.3%] | +9.4% [-1.3%, +19.8%] |
+| **`dclm+edu3`** | 5.7 | 6.0 | -5.0% [-17.3%, +7.9%] | +40.8% [-7.4%, +127.6%] | +3.1% [-11.4%, +17.6%] |
+
+**Non-English — FineWeb-2** (XLM-R tokens)
+
+| Pool / scorer | `htmlsift mini` docs | `trafilatura` docs | Δ Docs | Δ Tokens | Δ Tokens (8k capped) |
+|---|---:|---:|---|---|---|
+| `fw2_final` *(non-English pool)* | 230.5 | 230.9 | -0.2% [-1.7%, +1.4%] | **+21.3%** [+18.7%, +24.2%] | **+20.1%** [+18.0%, +22.2%] |
+| `fw2_final` *(1s timeout)* | 229.4 | 230.1 | -0.3% [-1.8%, +1.2%] | **+20.3%** [+17.6%, +23.3%] | **+19.5%** [+17.5%, +21.5%] |
+| **`hq_plus`** | 18.4 | 22.4 | -18.1% [-23.7%, -12.3%] | -1.9% [-14.3%, +14.6%] | -5.3% [-13.7%, +3.9%] |
+| **`medu3`** | 13.7 | 15.0 | -8.9% [-13.1%, -4.4%] | -0.3% [-4.9%, +4.5%] | -0.3% [-4.9%, +4.5%] |
+| **`mdclm`** | 3.2 | 2.7 | **+19.8%** [+7.6%, +34.4%] | **+119.5%** [+71.1%, +214.4%] | **+103.7%** [+67.9%, +166.4%] |
+| **`mdclm+medu3`** | 1.0 | 1.1 | -8.8% [-25.9%, +12.5%] | +6.3% [-22.9%, +52.0%] | +6.3% [-22.9%, +52.0%] |
+| **`all3`** | 0.7 | 1.0 | -33.3% [-57.7%, -7.7%] | -21.0% [-58.1%, +35.3%] | -21.0% [-58.1%, +35.3%] |
+
+*Notes: uncapped `edu3` (+44.3%) is skewed by 6 docs > 8,192 tokens (lead with 8k-capped +9.4%); `hq_plus` favours short fragments; `mdclm+medu3` (31 vs 34 docs) and `all3` (20 vs 30 docs) are sparse on 30k pages.*
 
 ### NeMo Curator
 
@@ -101,7 +116,7 @@ Same 30,000 pages through NeMo Curator 1.4.0 (`RayDataExecutor`, Colab L4 / 12 v
 Tokens 8,192-capped (GPT-2 for English, XLM-R for non-English); baseline cells show `htmlsift`'s
 relative difference to that baseline (`*` = 95% CI excludes 0).
 Extraction wall time: `htmlsift` **194.7 s** (**1.55× faster than `trafilatura`**) · `trafilatura` 302.3 s · `justext` 122.1 s · `resiliparse` 34.0 s.
-See [`nemo-curator/README.md`](nemo-curator/README.md#results) for full tables.
+See [`nemo-curator/README.md`](nemo-curator/README.md#results) for full details.
 
 **English (`english_fuzzy`, GPT-2 tokens)**
 
@@ -122,6 +137,8 @@ See [`nemo-curator/README.md`](nemo-curator/README.md#results) for full tables.
 | `hq_plus` tokens | **23,754** | 22,221 (+6.9%) | 21,187 (+12.1%*) | 22,617 (+5.0%) |
 | `medu3` tokens | **18,063** | 17,418 (+3.7%) | 16,290 (+10.9%*) | 16,977 (+6.4%*) |
 | `mdclm` tokens | 7,896 | 5,580 (+41.5%*) | 6,030 (+30.9%*) | **7,935** (-0.5%) |
+| `mdclm+medu3` tokens | 1,019 | 1,079 (-5.5%) | 698 (+46.0%*) | **1,086** (-6.2%) |
+| `all3` tokens | 734 | **757** (-3.0%) | 469 (+56.6%) | 680 (+7.9%) |
 
 ## Versions and licence
 
