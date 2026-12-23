@@ -8,8 +8,7 @@
 #     "lxml==6.2.1",
 #     "aiohttp==3.14.5",
 #     "requests==2.34.2",
-#     "htmlsift==0.4.0",
-#     "onnxruntime==1.32.0",
+#     "htmlsift==0.5.0",
 #     "w3lib==2.6.0",
 #     "fasttext-numpy2-wheel==0.9.2",
 #     "spacy[ja]==3.8.18",
@@ -27,7 +26,7 @@
 #     "indic-nlp-library==0.92",
 # ]
 # [tool.uv]
-# exclude-newer = "2026-12-10T16:40:00Z"
+# exclude-newer = "2026-12-24T00:00:00Z"
 # ///
 """datatrove's FineWeb (examples/fineweb.py) and FineWeb-2 (fineweb-2-pipeline.py) pipelines with htmlsift in place of Trafilatura.
 

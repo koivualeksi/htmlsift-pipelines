@@ -81,65 +81,65 @@ resampling over WARCs.
 
 ### datatrove
 
-30,000 pages (`CC-MAIN-2026-43`), `htmlsift 0.4.0 mini` (`dedup=True, drop_title=True`) vs
-`Trafilatura(favour_precision=True)` (`datatrove 0.10.1`, `trafilatura 1.11.0`, `lxml 6.2.1`, Colab T4 High-RAM).
-Extraction averaged **65.8 ms/doc** for `htmlsift` vs **128.0 ms/doc** for `trafilatura` (**1.95× faster**).
+30,000 pages (`CC-MAIN-2026-43`), `htmlsift 0.5.0 mini` (`dedup=True, drop_title=True`) vs
+`Trafilatura(favour_precision=True)` (`datatrove 0.10.1`, `trafilatura 1.11.0`, `lxml 6.2.1`, 6 workers, Ryzen 5 3600).
+Extraction averaged **33.95 ms/doc** for `htmlsift` vs **54.16 ms/doc** for `trafilatura` (**1.60× faster**).
 See [`datatrove/README.md`](datatrove/README.md#results) for full stage-by-stage tables.
 
 **English — FineWeb** (GPT-2 tokens)
 
 | Pool / scorer | `htmlsift mini` docs | `trafilatura` docs | Δ Docs | Δ Tokens | Δ Tokens (8k capped) |
 |---|---:|---:|---|---|---|
-| `deduped` *(English pool)* | 139.6 | 143.1 | -2.4% [-4.3%, -0.5%] | **+32.1%** [+22.0%, +44.1%] | **+20.3%** [+17.4%, +23.5%] |
-| `deduped` *(1s timeout)* | 139.2 | 142.7 | -2.4% [-4.3%, -0.5%] | **+27.0%** [+20.9%, +34.5%] | **+20.8%** [+17.5%, +24.2%] |
-| **`dclm`** | 36.5 | 40.0 | -8.6% [-13.0%, -4.2%] | **+15.1%** [+3.0%, +33.4%] | **+6.2%** [+1.3%, +11.2%] |
-| **`edu3`** | 8.8 | 9.1 | -3.7% [-10.7%, +3.8%] | **+44.3%** [+4.8%, +109.3%] | +9.4% [-1.3%, +19.8%] |
-| **`dclm+edu3`** | 5.7 | 6.0 | -5.0% [-17.3%, +7.9%] | +40.8% [-7.4%, +127.6%] | +3.1% [-11.4%, +17.6%] |
+| `deduped` *(English pool)* | 141.7 | 143.1 | -1.0% [-3.1%, +1.1%] | **+26.8%** [+16.0%, +40.5%] | **+16.0%** [+12.3%, +19.9%] |
+| `deduped` *(1s timeout)* | 141.6 | 143.0 | -1.0% [-3.0%, +1.1%] | **+21.3%** [+14.6%, +29.5%] | **+16.2%** [+12.4%, +20.1%] |
+| **`dclm`** | 39.1 | 40.0 | -2.3% [-5.5%, +1.0%] | **+18.5%** [+7.7%, +34.5%] | **+10.0%** [+5.4%, +15.2%] |
+| **`edu3`** | 8.7 | 9.1 | -4.0% [-11.6%, +4.5%] | +29.4% [-6.2%, +96.4%] | +3.1% [-6.7%, +13.6%] |
+| **`dclm+edu3`** | 5.9 | 6.0 | -2.2% [-11.7%, +7.9%] | +36.4% [-8.3%, +123.7%] | +2.0% [-8.6%, +13.0%] |
 
 **Non-English — FineWeb-2** (XLM-R tokens)
 
 | Pool / scorer | `htmlsift mini` docs | `trafilatura` docs | Δ Docs | Δ Tokens | Δ Tokens (8k capped) |
 |---|---:|---:|---|---|---|
-| `fw2_final` *(non-English pool)* | 230.5 | 230.9 | -0.2% [-1.7%, +1.4%] | **+21.3%** [+18.7%, +24.2%] | **+20.1%** [+18.0%, +22.2%] |
-| `fw2_final` *(1s timeout)* | 229.4 | 230.1 | -0.3% [-1.8%, +1.2%] | **+20.3%** [+17.6%, +23.3%] | **+19.5%** [+17.5%, +21.5%] |
-| **`hq_plus`** | 18.4 | 22.4 | -18.1% [-23.7%, -12.3%] | -1.9% [-14.3%, +14.6%] | -5.3% [-13.7%, +3.9%] |
-| **`medu3`** | 13.7 | 15.0 | -8.9% [-13.1%, -4.4%] | -0.3% [-4.9%, +4.5%] | -0.3% [-4.9%, +4.5%] |
-| **`mdclm`** | 3.2 | 2.7 | **+19.8%** [+7.6%, +34.4%] | **+119.5%** [+71.1%, +214.4%] | **+103.7%** [+67.9%, +166.4%] |
-| **`mdclm+medu3`** | 1.0 | 1.1 | -8.8% [-25.9%, +12.5%] | +6.3% [-22.9%, +52.0%] | +6.3% [-22.9%, +52.0%] |
-| **`all3`** | 0.7 | 1.0 | -33.3% [-57.7%, -7.7%] | -21.0% [-58.1%, +35.3%] | -21.0% [-58.1%, +35.3%] |
+| `fw2_final` *(non-English pool)* | 228.1 | 230.9 | -1.2% [-2.5%, +0.2%] | **+16.0%** [+14.0%, +18.2%] | **+15.0%** [+13.4%, +16.7%] |
+| `fw2_final` *(1s timeout)* | 227.8 | 230.8 | -1.3% [-2.6%, +0.0%] | **+15.9%** [+14.0%, +18.1%] | **+14.9%** [+13.4%, +16.6%] |
+| **`hq_plus`** | 20.3 | 22.8 | -10.7% [-15.1%, -6.3%] | +12.8% [-1.9%, +30.6%] | +4.9% [-4.4%, +15.6%] |
+| **`medu3`** | 14.5 | 15.0 | -3.5% [-7.6%, +0.2%] | +1.5% [-2.4%, +5.5%] | +1.5% [-2.4%, +5.5%] |
+| **`mdclm`** | 3.0 | 2.8 | **+9.6%** [+1.1%, +20.3%] | **+70.1%** [+33.0%, +133.5%] | **+52.8%** [+26.3%, +90.3%] |
+| **`mdclm+medu3`** | 1.1 | 1.2 | -8.6% [-25.0%, +6.7%] | -6.4% [-26.4%, +6.6%] | -6.4% [-26.4%, +6.6%] |
+| **`all3`** | 0.9 | 1.0 | -12.9% [-32.0%, +5.3%] | -4.8% [-37.9%, +41.7%] | -4.8% [-37.9%, +41.7%] |
 
-*Notes: uncapped `edu3` (+44.3%) is skewed by 6 docs > 8,192 tokens (lead with 8k-capped +9.4%); `hq_plus` favours short fragments; `mdclm+medu3` (31 vs 34 docs) and `all3` (20 vs 30 docs) are sparse on 30k pages.*
+*Notes: uncapped `edu3` (+29.4%) is skewed by a few docs > 8,192 tokens (lead with 8k-capped +3.1%); `hq_plus` favours short fragments; `mdclm+medu3` and `all3` are sparse on 30k pages.*
 
 ### NeMo Curator
 
-Same 30,000 pages through NeMo Curator 1.4.0 (`RayDataExecutor`, Colab L4 / 12 vCPU).
+Same 30,000 pages through NeMo Curator 1.4.0 (`RayDataExecutor`, 6 vCPU / RTX 4060).
 Tokens 8,192-capped (GPT-2 for English, XLM-R for non-English); baseline cells show `htmlsift`'s
 relative difference to that baseline (`*` = 95% CI excludes 0).
-Extraction wall time: `htmlsift` **194.7 s** (**1.55× faster than `trafilatura`**) · `trafilatura` 302.3 s · `justext` 122.1 s · `resiliparse` 34.0 s.
+Extraction wall time: `htmlsift` **173.1 s** (**1.35× faster than `trafilatura`**) · `trafilatura` 232.8 s · `justext` 81.7 s · `resiliparse` 29.2 s.
 See [`nemo-curator/README.md`](nemo-curator/README.md#results) for full details.
 
 **English (`english_fuzzy`, GPT-2 tokens)**
 
-| Metric (per 1,000 pages) | `htmlsift mini` | `trafilatura` | `resiliparse` | `justext` |
+| Metric (per 1,000 pages) | `htmlsift mini` (0.5.0) | `trafilatura` | `resiliparse` | `justext` |
 |---|---:|---:|---:|---:|
-| Kept docs | **190.9** | 182.1 (+4.8%*) | 186.5 (+2.3%*) | 178.3 (+7.0%*) |
-| Retained tokens | 145,507 | 124,554 (+16.8%*) | 137,323 (+6.0%*) | **152,356** (-4.5%*) |
-| `dclm` tokens | **58,136** | 50,293 (+15.6%*) | 48,304 (+20.4%*) | 54,667 (+6.3%*) |
-| `edu3` tokens | **12,505** | 10,864 (+15.1%*) | 12,067 (+3.6%) | 11,560 (+8.2%) |
-| `dclm+edu3` tokens | **10,013** | 8,853 (+13.1%*) | 8,475 (+18.2%*) | 8,700 (+15.1%*) |
+| Kept docs | **188.9** | 182.1 (+3.7%*) | 186.5 (+1.3%) | 178.3 (+5.9%*) |
+| Retained tokens | 135,677 | 124,554 (+8.9%*) | 137,323 (-1.2%) | **152,350** (-10.9%*) |
+| `dclm` tokens | **56,284** | 50,293 (+11.9%*) | 48,304 (+16.5%*) | 54,665 (+3.0%) |
+| `edu3` tokens | 11,729 | 10,864 (+8.0%) | **12,067** (-2.8%) | 11,560 (+1.5%) |
+| `dclm+edu3` tokens | **9,278** | 8,853 (+4.8%) | 8,475 (+9.5%) | 8,700 (+6.6%) |
 
 **Non-English (`non_english_fuzzy`, XLM-R tokens)**
 
-| Metric (per 1,000 pages) | `htmlsift mini` | `trafilatura` | `resiliparse` | `justext` |
+| Metric (per 1,000 pages) | `htmlsift mini` (0.5.0) | `trafilatura` | `resiliparse` | `justext` |
 |---|---:|---:|---:|---:|
-| Kept docs | **228.7** | 221.7 (+3.2%*) | 223.0 (+2.5%*) | 221.7 (+3.1%*) |
-| Retained tokens | 181,459 | 160,138 (+13.3%*) | 172,179 (+5.4%*) | **194,917** (-6.9%*) |
-| `hq_plus` tokens | **23,754** | 22,221 (+6.9%) | 21,187 (+12.1%*) | 22,617 (+5.0%) |
-| `medu3` tokens | **18,063** | 17,418 (+3.7%) | 16,290 (+10.9%*) | 16,977 (+6.4%*) |
-| `mdclm` tokens | 7,896 | 5,580 (+41.5%*) | 6,030 (+30.9%*) | **7,935** (-0.5%) |
-| `mdclm+medu3` tokens | 1,019 | 1,079 (-5.5%) | 698 (+46.0%*) | **1,086** (-6.2%) |
-| `all3` tokens | 734 | **757** (-3.0%) | 469 (+56.6%) | 680 (+7.9%) |
+| Kept docs | **223.5** | 221.6 (+0.9%*) | 223.1 (+0.2%) | 221.7 (+0.8%) |
+| Retained tokens | 173,119 | 160,133 (+8.1%*) | 172,183 (+0.5%) | **194,910** (-11.2%*) |
+| `hq_plus` tokens | **23,617** | 22,218 (+6.3%) | 21,187 (+11.5%*) | 22,574 (+4.6%) |
+| `medu3` tokens | **18,229** | 17,276 (+5.5%*) | 16,333 (+11.6%*) | 16,977 (+7.4%*) |
+| `mdclm` tokens | 6,468 | 5,580 (+15.9%) | 6,030 (+7.3%) | **8,006** (-19.2%) |
+| `mdclm+medu3` tokens | **1,187** | 1,079 (+10.1%) | 698 (+70.1%*) | 1,158 (+2.5%) |
+| `all3` tokens | **778** | 757 (+2.7%) | 469 (+65.9%) | 752 (+3.4%) |
 
 ## Versions and licence
 
-htmlsift 0.4.0 (`mini` model). Code in this repository is licensed under Apache-2.0.
+htmlsift 0.5.0 (`mini` model, pure NumPy). Code in this repository is licensed under Apache-2.0.

@@ -3,7 +3,7 @@
 [NeMo Curator](https://github.com/NVIDIA-NeMo/Curator) 1.4.0's own Common Crawl text pipeline,
 run once per HTML extractor on the 30,000-page sample:
 
-- `htmlsift`: `HtmlSiftExtractor`, a drop-in `HTMLExtractorAlgorithm` (htmlsift 0.4.0 `mini`);
+- `htmlsift`: `HtmlSiftExtractor`, a drop-in `HTMLExtractorAlgorithm` (htmlsift 0.5.0 `mini`);
 - `trafilatura`, `resiliparse`, `justext`: Curator's built-in extractors, by name.
 
 `pipeline.py` passes `html_extraction=HtmlSiftExtractor()` where the built-ins pass their name.
@@ -100,32 +100,32 @@ against each other method and WARC-bootstrap 95% CIs.
 
 ## Results
 
-Same 30,000 pages (`CC-MAIN-2026-43`) through NeMo Curator 1.4.0 (`RayDataExecutor`, Colab L4 / 12 vCPU).
+Same 30,000 pages (`CC-MAIN-2026-43`) through NeMo Curator 1.4.0 (`RayDataExecutor`, 6 vCPU / RTX 4060).
 Tokens 8,192-capped (GPT-2 for English, XLM-R for non-English); per 1,000 pages; baseline cells show
 `htmlsift`'s relative difference to that baseline (`*` = 95% CI from 5,000 WARC-clustered bootstrap
 replicates excludes 0).
 
 **English (`english_fuzzy`, GPT-2 tokens)**
 
-| Metric (per 1,000 pages) | `htmlsift mini` | `trafilatura` | `resiliparse` | `justext` |
+| Metric (per 1,000 pages) | `htmlsift mini` (0.5.0) | `trafilatura` | `resiliparse` | `justext` |
 |---|---:|---:|---:|---:|
-| Kept docs | **190.9** | 182.1 (+4.8%*) | 186.5 (+2.3%*) | 178.3 (+7.0%*) |
-| Retained tokens | 145,507 | 124,554 (+16.8%*) | 137,323 (+6.0%*) | **152,356** (-4.5%*) |
-| `dclm` tokens | **58,136** | 50,293 (+15.6%*) | 48,304 (+20.4%*) | 54,667 (+6.3%*) |
-| `edu3` tokens | **12,505** | 10,864 (+15.1%*) | 12,067 (+3.6%) | 11,560 (+8.2%) |
-| `dclm+edu3` tokens | **10,013** | 8,853 (+13.1%*) | 8,475 (+18.2%*) | 8,700 (+15.1%*) |
+| Kept docs | **188.9** | 182.1 (+3.7%*) | 186.5 (+1.3%) | 178.3 (+5.9%*) |
+| Retained tokens | 135,677 | 124,554 (+8.9%*) | 137,323 (-1.2%) | **152,350** (-10.9%*) |
+| `dclm` tokens | **56,284** | 50,293 (+11.9%*) | 48,304 (+16.5%*) | 54,665 (+3.0%) |
+| `edu3` tokens | 11,729 | 10,864 (+8.0%) | **12,067** (-2.8%) | 11,560 (+1.5%) |
+| `dclm+edu3` tokens | **9,278** | 8,853 (+4.8%) | 8,475 (+9.5%) | 8,700 (+6.6%) |
 
 **Non-English (`non_english_fuzzy`, XLM-R tokens)**
 
-| Metric (per 1,000 pages) | `htmlsift mini` | `trafilatura` | `resiliparse` | `justext` |
+| Metric (per 1,000 pages) | `htmlsift mini` (0.5.0) | `trafilatura` | `resiliparse` | `justext` |
 |---|---:|---:|---:|---:|
-| Kept docs | **228.7** | 221.7 (+3.2%*) | 223.0 (+2.5%*) | 221.7 (+3.1%*) |
-| Retained tokens | 181,459 | 160,138 (+13.3%*) | 172,179 (+5.4%*) | **194,917** (-6.9%*) |
-| `hq_plus` tokens | **23,754** | 22,221 (+6.9%) | 21,187 (+12.1%*) | 22,617 (+5.0%) |
-| `medu3` tokens | **18,063** | 17,418 (+3.7%) | 16,290 (+10.9%*) | 16,977 (+6.4%*) |
-| `mdclm` tokens | 7,896 | 5,580 (+41.5%*) | 6,030 (+30.9%*) | **7,935** (-0.5%) |
-| `mdclm+medu3` tokens | 1,019 | 1,079 (-5.5%) | 698 (+46.0%*) | **1,086** (-6.2%) |
-| `all3` tokens | 734 | **757** (-3.0%) | 469 (+56.6%) | 680 (+7.9%) |
+| Kept docs | **223.5** | 221.6 (+0.9%*) | 223.1 (+0.2%) | 221.7 (+0.8%) |
+| Retained tokens | 173,119 | 160,133 (+8.1%*) | 172,183 (+0.5%) | **194,910** (-11.2%*) |
+| `hq_plus` tokens | **23,617** | 22,218 (+6.3%) | 21,187 (+11.5%*) | 22,574 (+4.6%) |
+| `medu3` tokens | **18,229** | 17,276 (+5.5%*) | 16,333 (+11.6%*) | 16,977 (+7.4%*) |
+| `mdclm` tokens | 6,468 | 5,580 (+15.9%) | 6,030 (+7.3%) | **8,006** (-19.2%) |
+| `mdclm+medu3` tokens | **1,187** | 1,079 (+10.1%) | 698 (+70.1%*) | 1,158 (+2.5%) |
+| `all3` tokens | **778** | 757 (+2.7%) | 469 (+65.9%) | 752 (+3.4%) |
 
-- **Extraction wall time** (Colab L4, 12 vCPU, `RayDataExecutor`, 30,000 pages): `htmlsift` **194.7 s** (**1.55× faster than `trafilatura`**) · `trafilatura` 302.3 s · `justext` 122.1 s (`extractor_max_calls_per_worker=2`) · `resiliparse` 34.0 s.
-- **Filter & dedup cleanliness:** `htmlsift` has the highest English heuristic-filter survival (64.3% vs 51.4% `trafilatura`, 55.5% `resiliparse`) and lowest non-English dedup drop (`0.2` docs/1k vs `4.2` `trafilatura`, `5.2` `justext`).
+- **Extraction wall time** (6 vCPU, `RayDataExecutor`, 30,000 pages): `htmlsift` **173.1 s** (**1.35× faster than `trafilatura`**) · `trafilatura` 232.8 s · `justext` 81.7 s (`extractor_max_calls_per_worker=2`) · `resiliparse` 29.2 s.
+- **Filter cleanliness:** `htmlsift` has the highest English heuristic-filter survival (65.2% vs 51.4% `trafilatura`, 55.5% `resiliparse`).

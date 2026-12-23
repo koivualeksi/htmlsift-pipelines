@@ -5,7 +5,7 @@
 and, on its non-English rejects, FineWeb-2's
 [`fineweb-2-pipeline.py` at `d0defb2`](https://github.com/huggingface/fineweb-2/blob/d0defb24f193bb9a5a11b8b14524a03c4858e1b6/fineweb-2-pipeline.py),
 twice on the sample from `loader/`: once with the example's `Trafilatura(favour_precision=True)`
-and once with `HtmlSiftExtractor` (htmlsift 0.4.0, `mini` model) in the same slot. It counts docs
+and once with `HtmlSiftExtractor` (htmlsift 0.5.0, `mini` model) in the same slot. It counts docs
 and tokens at each stage and writes two pools of final docs per method: `english` (FineWeb after
 MinHash dedup) and `non_english` (FineWeb-2's final docs, all languages).
 
@@ -124,7 +124,7 @@ Every command takes `--methods` and `--workers`.
 ## Runtime
 
 Colab T4 High-RAM (8 vCPUs), 20 WARCs: `filter` 18 min (htmlsift 7 min, trafilatura 11 min).
-The extraction step averaged 65.8 ms per page for htmlsift and 128.0 ms for trafilatura (1.95× faster); no page hit
+The extraction step averaged 33.95 ms per page for htmlsift (`0.5.0`) and 54.16 ms for trafilatura (1.60× faster, 6 workers on Ryzen 5 3600); no page hit
 the 30 s timeout. `filter` runs one task per WARC, so it uses up to 20 cores; per core, extraction
 is the bulk of the time. `fw2` downloads the GlotLID model (1.7 GB, loaded by each GlotLID
 worker, so mind the RAM with many workers) and then runs the languages one after another, a few
@@ -174,40 +174,39 @@ and 95% CIs from a bootstrap over WARCs.
 
 ## Results
 
-20 WARCs (`CC-MAIN-2026-43`), 30,000 pages (`1,500`/WARC), Colab T4 High-RAM (`datatrove 0.10.1`,
-`trafilatura 1.11.0`, `lxml 6.2.1`, `htmlsift 0.4.0 mini`). Per 1,000 pages; 95% CIs from 5,000
+20 WARCs (`CC-MAIN-2026-43`), 30,000 pages (`1,500`/WARC), 6 workers on Ryzen 5 3600 (`datatrove 0.10.1`,
+`trafilatura 1.11.0`, `lxml 6.2.1`, `htmlsift 0.5.0 mini`). Per 1,000 pages; 95% CIs from 5,000
 WARC-clustered bootstrap replicates.
 
 **English — FineWeb** (GPT-2 tokens)
 
 | Stage | `htmlsift mini` docs | `trafilatura` docs | Δ Docs | Δ Tokens | Δ Tokens (8k capped) |
 |---|---:|---:|---|---|---|
-| `extracted` *(all langs)* | 904.1 | 969.4 | -6.7% [-7.2%, -6.2%] | +6.0% [-0.1%, +11.7%] | **+8.3%** [+7.4%, +9.1%] |
-| `english` | 315.5 | 357.4 | -11.7% [-12.9%, -10.6%] | **+28.1%** [+21.0%, +37.3%] | **+20.5%** [+18.3%, +22.8%] |
-| `kept` | 140.5 | 146.0 | -3.8% [-5.6%, -1.9%] | **+32.4%** [+22.3%, +44.4%] | **+20.7%** [+17.7%, +23.8%] |
-| `deduped` *(pool)* | 139.6 | 143.1 | -2.4% [-4.3%, -0.5%] | **+32.1%** [+22.0%, +44.1%] | **+20.3%** [+17.4%, +23.5%] |
-| `deduped` *(1s timeout)* | 139.2 | 142.7 | -2.4% [-4.3%, -0.5%] | **+27.0%** [+20.9%, +34.5%] | **+20.8%** [+17.5%, +24.2%] |
-| **`dclm`** | 36.5 | 40.0 | -8.6% [-13.0%, -4.2%] | **+15.1%** [+3.0%, +33.4%] | **+6.2%** [+1.3%, +11.2%] |
-| **`edu3`** | 8.8 | 9.1 | -3.7% [-10.7%, +3.8%] | **+44.3%** [+4.8%, +109.3%] | +9.4% [-1.3%, +19.8%] |
-| **`dclm+edu3`** | 5.7 | 6.0 | -5.0% [-17.3%, +7.9%] | +40.8% [-7.4%, +127.6%] | +3.1% [-11.4%, +17.6%] |
+| `extracted` *(all langs)* | 890.8 | 969.4 | -8.1% [-8.6%, -7.6%] | -5.0% [-10.2%, -0.1%] | **+0.9%** [+0.1%, +1.8%] |
+| `english` | 310.6 | 357.4 | -13.1% [-14.3%, -12.0%] | **+15.2%** [+7.7%, +25.1%] | **+9.8%** [+7.5%, +12.2%] |
+| `kept` | 142.5 | 146.0 | -2.4% [-4.4%, -0.5%] | **+27.0%** [+16.2%, +40.8%] | **+16.4%** [+12.6%, +20.3%] |
+| `deduped` *(pool)* | 141.7 | 143.1 | -1.0% [-3.1%, +1.1%] | **+26.8%** [+16.0%, +40.5%] | **+16.0%** [+12.3%, +19.9%] |
+| `deduped` *(1s timeout)* | 141.6 | 143.0 | -1.0% [-3.0%, +1.1%] | **+21.3%** [+14.6%, +29.5%] | **+16.2%** [+12.4%, +20.1%] |
+| **`dclm`** | 39.1 | 40.0 | -2.3% [-5.5%, +1.0%] | **+18.5%** [+7.7%, +34.5%] | **+10.0%** [+5.4%, +15.2%] |
+| **`edu3`** | 8.7 | 9.1 | -4.0% [-11.6%, +4.5%] | +29.4% [-6.2%, +96.4%] | +3.1% [-6.7%, +13.6%] |
+| **`dclm+edu3`** | 5.9 | 6.0 | -2.2% [-11.7%, +7.9%] | +36.4% [-8.3%, +123.7%] | +2.0% [-8.6%, +13.0%] |
 
 **Multilingual — FineWeb-2** (XLM-R tokens)
 
 | Stage | `htmlsift mini` docs | `trafilatura` docs | Δ Docs | Δ Tokens | Δ Tokens (8k capped) |
 |---|---:|---:|---|---|---|
-| `glotlid` | 588.7 | 612.0 | -3.8% [-4.3%, -3.2%] | +2.6% [-5.6%, +10.5%] | **+5.7%** [+4.4%, +7.1%] |
-| `fw2_skipped` | 47.6 | 55.5 | -14.3% [-18.8%, -9.8%] | +4.0% [-30.6%, +54.7%] | -11.7% [-23.9%, +1.9%] |
-| `fw2_lang` | 479.7 | 507.7 | -5.5% [-6.1%, -4.9%] | **+5.9%** [+1.1%, +10.5%] | **+8.2%** [+6.8%, +9.5%] |
-| `fw2_minhash` | 478.7 | 501.5 | -4.5% [-5.1%, -3.9%] | **+6.4%** [+1.5%, +11.0%] | **+8.7%** [+7.3%, +10.0%] |
-| `fw2_quality` | 230.5 | 230.9 | -0.2% [-1.7%, +1.4%] | **+21.3%** [+18.7%, +24.2%] | **+20.1%** [+18.0%, +22.2%] |
-| `fw2_final` *(pool)* | 230.5 | 230.9 | -0.2% [-1.7%, +1.4%] | **+21.3%** [+18.7%, +24.2%] | **+20.1%** [+18.0%, +22.2%] |
-| `fw2_final` *(1s timeout)* | 229.4 | 230.1 | -0.3% [-1.8%, +1.2%] | **+20.3%** [+17.6%, +23.3%] | **+19.5%** [+17.5%, +21.5%] |
-| **`hq_plus`** | 18.4 | 22.4 | -18.1% [-23.7%, -12.3%] | -1.9% [-14.3%, +14.6%] | -5.3% [-13.7%, +3.9%] |
-| **`medu3`** | 13.7 | 15.0 | -8.9% [-13.1%, -4.4%] | -0.3% [-4.9%, +4.5%] | -0.3% [-4.9%, +4.5%] |
-| **`mdclm`** | 3.2 | 2.7 | **+19.8%** [+7.6%, +34.4%] | **+119.5%** [+71.1%, +214.4%] | **+103.7%** [+67.9%, +166.4%] |
-| **`mdclm+medu3`** | 1.0 | 1.1 | -8.8% [-25.9%, +12.5%] | +6.3% [-22.9%, +52.0%] | +6.3% [-22.9%, +52.0%] |
-| **`all3`** | 0.7 | 1.0 | -33.3% [-57.7%, -7.7%] | -21.0% [-58.1%, +35.3%] | -21.0% [-58.1%, +35.3%] |
+| `glotlid` | 580.2 | 612.0 | -5.2% [-5.8%, -4.6%] | -9.1% [-16.1%, -2.5%] | -2.3% [-3.4%, -1.3%] |
+| `fw2_skipped` | 45.0 | 55.5 | -19.0% [-23.6%, -14.1%] | -20.4% [-45.2%, +11.4%] | -21.7% [-33.0%, -10.6%] |
+| `fw2_lang` | 476.9 | 507.7 | -6.1% [-6.7%, -5.4%] | -3.2% [-7.8%, +1.1%] | +0.6% [-0.7%, +1.9%] |
+| `fw2_minhash` | 476.3 | 501.5 | -5.0% [-5.6%, -4.4%] | -2.8% [-7.4%, +1.7%] | +1.2% [-0.1%, +2.5%] |
+| `fw2_quality` | 228.1 | 230.9 | -1.2% [-2.5%, +0.2%] | **+16.0%** [+14.0%, +18.2%] | **+15.0%** [+13.4%, +16.7%] |
+| `fw2_final` *(pool)* | 228.1 | 230.9 | -1.2% [-2.5%, +0.2%] | **+16.0%** [+14.0%, +18.2%] | **+15.0%** [+13.4%, +16.7%] |
+| `fw2_final` *(1s timeout)* | 227.8 | 230.8 | -1.3% [-2.6%, +0.0%] | **+15.9%** [+14.0%, +18.1%] | **+14.9%** [+13.4%, +16.6%] |
+| **`hq_plus`** | 20.3 | 22.8 | -10.7% [-15.1%, -6.3%] | +12.8% [-1.9%, +30.6%] | +4.9% [-4.4%, +15.6%] |
+| **`medu3`** | 14.5 | 15.0 | -3.5% [-7.6%, +0.2%] | +1.5% [-2.4%, +5.5%] | +1.5% [-2.4%, +5.5%] |
+| **`mdclm`** | 3.0 | 2.8 | **+9.6%** [+1.1%, +20.3%] | **+70.1%** [+33.0%, +133.5%] | **+52.8%** [+26.3%, +90.3%] |
+| **`mdclm+medu3`** | 1.1 | 1.2 | -8.6% [-25.0%, +6.7%] | -6.4% [-26.4%, +6.6%] | -6.4% [-26.4%, +6.6%] |
+| **`all3`** | 0.9 | 1.0 | -12.9% [-32.0%, +5.3%] | -4.8% [-37.9%, +41.7%] | -4.8% [-37.9%, +41.7%] |
 
-- **Speed (Colab T4 High-RAM CPU):** `htmlsift` **65.8 ms/doc** vs `trafilatura` **128.0 ms/doc** (**1.95× faster**).
-- **Deduplication & repetition:** `htmlsift` drops fewer English docs in `GopherRepetition` (`1,630` vs `2,404`) and MinHash (`25/4,214` vs `87/4,381`).
-- **Notes:** Uncapped `edu3` (+44.3%) is skewed by 6 docs > 8,192 tokens (lead with 8k-capped +9.4%); `hq_plus` favours short fragments; `mdclm+medu3` (31 vs 34 docs) and `all3` (20 vs 30 docs) are sparse on 30k pages.
+- **Speed (6 workers, Ryzen 5 3600):** `htmlsift` **33.95 ms/doc** vs `trafilatura` **54.16 ms/doc** (**1.60× faster**).
+- **Notes:** Uncapped `edu3` (+29.4%) is skewed by a few docs > 8,192 tokens (lead with 8k-capped +3.1%); `hq_plus` favours short fragments; `mdclm+medu3` and `all3` are sparse on 30k pages.
