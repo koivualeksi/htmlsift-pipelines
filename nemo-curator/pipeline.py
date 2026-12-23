@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12,<3.13"
 # dependencies = [
-#     "nemo-curator[deduplication-cuda12]==1.4.0", "htmlsift==0.4.0", "onnxruntime==1.32.0", "w3lib==2.6.0", "tiktoken==0.14.0",
+#     "nemo-curator[deduplication-cuda12]==1.4.0", "htmlsift==0.5.0", "w3lib==2.6.0", "tiktoken==0.14.0",
 #     # Curator's text-cpu extras that this pipeline needs (its fasttext==0.9.3 sdist often fails to build)
 #     "trafilatura==2.0.0", "justext==5.0.0", "lxml-html-clean==0.4.7", "resiliparse==2.1.0", "pycld2==0.42",
 #     "warcio==1.8.2", "lxml==6.2.1", "beautifulsoup4==4.15.0",
@@ -11,7 +11,7 @@
 #     "tokenizers==0.22.2",
 # ]
 # [tool.uv]
-# exclude-newer = "2026-12-10T16:40:00Z"
+# exclude-newer = "2026-12-24T00:00:00Z"
 # [tool.uv.sources]
 # torch = { index = "pytorch-cu126" }
 # [[tool.uv.index]]
