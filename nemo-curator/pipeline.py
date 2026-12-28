@@ -69,7 +69,7 @@ class HtmlSiftExtractor(HTMLExtractorAlgorithm):
     """htmlsift mini with TrafilaturaExtractor's 0.32 stopword filter."""
 
     def extract_text(self, html, stop_words, language):
-        self.model = getattr(self, "model", None) or Extractor("mini", threads=1)
+        self.model = getattr(self, "model", None) or Extractor("mini")
         paragraphs = list(filter(None, self.model.extract(html, dedup=True, drop_title=True).split("\n")))
         if language not in self.NON_SPACED_LANGUAGES:
             paragraphs = [p for p in paragraphs

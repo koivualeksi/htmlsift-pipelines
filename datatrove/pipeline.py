@@ -110,7 +110,7 @@ class HtmlSiftExtractor(BaseExtractor):
         if self._extractor is None:
             from htmlsift import Extractor
 
-            self._extractor = Extractor(self.model, threads=1)
+            self._extractor = Extractor(self.model)
             self._extractor.model  # load now, not on the first extract()
         return self._extractor
 
