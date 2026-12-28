@@ -8,7 +8,7 @@
 #     "lxml==6.2.1",
 #     "aiohttp==3.14.5",
 #     "requests==2.34.2",
-#     "htmlsift==0.5.0",
+#     "htmlsift==0.6.0",
 #     "w3lib==2.6.0",
 #     "fasttext-numpy2-wheel==0.9.2",
 #     "spacy[ja]==3.8.18",
@@ -26,7 +26,7 @@
 #     "indic-nlp-library==0.92",
 # ]
 # [tool.uv]
-# exclude-newer = "2026-12-24T00:00:00Z"
+# exclude-newer = "2026-12-29T00:00:00Z"
 # ///
 """datatrove's FineWeb (examples/fineweb.py) and FineWeb-2 (fineweb-2-pipeline.py) pipelines with htmlsift in place of Trafilatura.
 
@@ -110,7 +110,7 @@ class HtmlSiftExtractor(BaseExtractor):
         if self._extractor is None:
             from htmlsift import Extractor
 
-            self._extractor = Extractor(self.model, threads=1)
+            self._extractor = Extractor(self.model)
             self._extractor.model  # load now, not on the first extract()
         return self._extractor
 

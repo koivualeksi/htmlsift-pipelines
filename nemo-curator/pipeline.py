@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12,<3.13"
 # dependencies = [
-#     "nemo-curator[deduplication-cuda12]==1.4.0", "htmlsift==0.5.0", "w3lib==2.6.0", "tiktoken==0.14.0",
+#     "nemo-curator[deduplication-cuda12]==1.4.0", "htmlsift==0.6.0", "w3lib==2.6.0", "tiktoken==0.14.0",
 #     # Curator's text-cpu extras that this pipeline needs (its fasttext==0.9.3 sdist often fails to build)
 #     "trafilatura==2.0.0", "justext==5.0.0", "lxml-html-clean==0.4.7", "resiliparse==2.1.0", "pycld2==0.42",
 #     "warcio==1.8.2", "lxml==6.2.1", "beautifulsoup4==4.15.0",
@@ -11,7 +11,7 @@
 #     "tokenizers==0.22.2",
 # ]
 # [tool.uv]
-# exclude-newer = "2026-12-24T00:00:00Z"
+# exclude-newer = "2026-12-29T00:00:00Z"
 # [tool.uv.sources]
 # torch = { index = "pytorch-cu126" }
 # [[tool.uv.index]]
@@ -69,7 +69,7 @@ class HtmlSiftExtractor(HTMLExtractorAlgorithm):
     """htmlsift mini with TrafilaturaExtractor's 0.32 stopword filter."""
 
     def extract_text(self, html, stop_words, language):
-        self.model = getattr(self, "model", None) or Extractor("mini", threads=1)
+        self.model = getattr(self, "model", None) or Extractor("mini")
         paragraphs = list(filter(None, self.model.extract(html, dedup=True, drop_title=True).split("\n")))
         if language not in self.NON_SPACED_LANGUAGES:
             paragraphs = [p for p in paragraphs
